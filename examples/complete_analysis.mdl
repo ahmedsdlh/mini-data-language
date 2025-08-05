@@ -1,0 +1,38 @@
+# Complete Data Analysis Example
+# This example demonstrates a full data analysis workflow
+
+# Load the data
+load "examples/sample_data.csv"
+
+# Explore the dataset
+show_head 5
+show_stats
+info
+show_columns
+
+# Data visualization
+histogram salary
+scatter age salary
+bar city salary
+boxplot salary
+
+# Data transformation
+filter salary > 30000
+newcol "salary_k" = salary / 1000
+apply "salary_k" lambda x: round(x, 1)
+
+# Group analysis
+groupby city mean salary_k
+groupby city count salary_k
+
+# Export visualization
+export_plot "salary_analysis.png"
+
+# Machine learning
+split 0.8
+model type=regression target=salary_k features=age
+predict
+evaluate
+
+# Save processed data
+save "processed_data.csv"

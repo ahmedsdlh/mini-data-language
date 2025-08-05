@@ -1,0 +1,11 @@
+load "examples/sample_data.csv"
+show_head 3
+groupby city mean salary
+newcol "high_income" = salary > 40000
+apply "salary" lambda x: x*1.1
+bar city salary
+boxplot salary
+split 0.7
+model type=regression target=salary features=age
+predict
+save "result.csv"

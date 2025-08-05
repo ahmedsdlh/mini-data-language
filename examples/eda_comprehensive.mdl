@@ -1,0 +1,140 @@
+# Comprehensive Exploratory Data Analysis (EDA)
+# Detailed data exploration and visualization pipeline
+
+# ===============================
+# 1. INITIAL DATA LOADING
+# ===============================
+
+load "examples/sample_data.csv"
+
+# Basic overview
+show_head 5
+show_columns
+info
+
+# ===============================
+# 2. STATISTICAL EXPLORATION
+# ===============================
+
+# Comprehensive statistics
+show_stats
+
+# Distribution by categories
+groupby city count age
+groupby city mean salary
+groupby city min salary
+groupby city max salary
+
+# ===============================
+# 3. DATA QUALITY ASSESSMENT
+# ===============================
+
+# Create quality indicators
+newcol "salary_range" = salary > 30000
+newcol "age_group_young" = age < 30
+newcol "age_group_mid" = age >= 30
+newcol "age_group_senior" = age > 35
+
+# Quality checks
+groupby age_group_young count salary
+groupby age_group_mid count salary
+groupby age_group_senior count salary
+
+# ===============================
+# 4. COMPREHENSIVE VISUALIZATIONS
+# ===============================
+
+# Distribution analysis
+histogram age
+histogram salary
+
+# Relationships
+scatter age salary
+bar city salary
+boxplot salary
+
+# Export each visualization step
+export_plot "eda_distributions.png"
+
+# ===============================
+# 5. ADVANCED FEATURE CREATION
+# ===============================
+
+# Salary analytics
+newcol "salary_thousands" = salary / 1000
+apply "salary_thousands" lambda x: round(x, 1)
+
+newcol "salary_percentile" = salary > 40000
+newcol "premium_location" = city == "Paris"
+
+# Career progression indicators
+newcol "early_career" = age < 28
+newcol "mid_career" = age >= 28
+newcol "experienced" = age > 35
+
+# ===============================
+# 6. CROSS-TABULATION ANALYSIS
+# ===============================
+
+# Location vs salary analysis
+groupby city mean salary_thousands
+groupby city count salary_thousands
+
+# Age cohort analysis
+groupby early_career mean salary_thousands
+groupby mid_career mean salary_thousands
+groupby experienced mean salary_thousands
+
+# ===============================
+# 7. OUTLIER DETECTION
+# ===============================
+
+# Statistical boundaries
+show_stats
+
+# Filter potential outliers for analysis
+filter salary > 20000
+filter salary < 60000
+filter age > 20
+filter age < 50
+
+# Re-analyze after filtering
+show_stats
+groupby city mean salary_thousands
+
+# ===============================
+# 8. DERIVED INSIGHTS
+# ===============================
+
+# Performance metrics
+newcol "salary_per_age" = salary_thousands / age
+apply "salary_per_age" lambda x: round(x, 2)
+
+# Location premium analysis
+newcol "location_premium" = salary_thousands > 45
+groupby city mean location_premium
+
+# ===============================
+# 9. FINAL SUMMARY STATISTICS
+# ===============================
+
+# Comprehensive final analysis
+groupby city count salary_per_age
+groupby city mean salary_per_age
+groupby city max salary_per_age
+
+# Sort by key metrics
+sort salary_per_age desc
+
+# ===============================
+# 10. EXPORT RESULTS
+# ===============================
+
+# Select key variables for export
+select age,salary_thousands,city,salary_per_age,location_premium,early_career,mid_career,experienced
+
+# Save comprehensive EDA results
+save "eda_comprehensive_results.csv"
+
+# Final visualization export
+export_plot "eda_final_analysis.png"

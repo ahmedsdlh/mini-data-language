@@ -1,0 +1,89 @@
+# Advanced Machine Learning Pipeline
+# Comprehensive ML workflow with feature engineering and model comparison
+
+# ===============================
+# DATA PREPARATION
+# ===============================
+
+load "examples/sample_data.csv"
+
+# Feature Engineering Pipeline
+newcol "age_squared" = age * age
+newcol "salary_log" = salary / 1000
+newcol "experience_years" = age - 22
+newcol "career_stage" = experience_years > 10
+
+# Apply mathematical transformations
+apply "salary_log" lambda x: round(x, 2)
+apply "experience_years" lambda x: max(0, x)
+
+# Create interaction features
+newcol "age_salary_ratio" = age / salary_log
+apply "age_salary_ratio" lambda x: round(x, 1)
+
+# Categorical encoding
+replace "Paris" "1"
+replace "Lyon" "2"
+replace "Marseille" "3"
+replace "Toulouse" "4"
+replace "Nice" "5"
+replace "Bordeaux" "6"
+
+# ===============================
+# EXPLORATORY ANALYSIS
+# ===============================
+
+info
+show_stats
+groupby career_stage mean salary_log
+histogram salary_log
+scatter age salary_log
+scatter experience_years salary_log
+
+# ===============================
+# MODEL COMPARISON PIPELINE
+# ===============================
+
+# Split for rigorous evaluation
+split 0.8
+
+# Regression Models Comparison
+model type=regression target=salary_log features=age,experience_years
+predict
+evaluate
+
+model type=random_forest_regression target=salary_log features=age,experience_years,age_squared
+predict  
+evaluate
+
+# Classification Models Comparison
+model type=classification target=career_stage features=age,salary_log
+predict
+evaluate
+
+model type=random_forest_classification target=career_stage features=age,salary_log,experience_years
+predict
+evaluate
+
+# ===============================
+# ADVANCED FEATURE ANALYSIS
+# ===============================
+
+# Create complex derived features
+newcol "performance_score" = salary_log / (experience_years + 1)
+apply "performance_score" lambda x: round(x, 3)
+
+newcol "high_performer" = performance_score > 3.5
+
+# Final model with engineered features
+model type=random_forest_classification target=high_performer features=age,experience_years,city
+predict
+evaluate
+
+# ===============================
+# RESULTS EXPORT
+# ===============================
+
+sort performance_score desc
+save "ml_pipeline_results.csv"
+export_plot "ml_analysis_plots.png"

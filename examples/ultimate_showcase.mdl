@@ -1,0 +1,34 @@
+# Mini Data Language - Ultimate Showcase  
+# Created by: Ahmed Saadallah & Claude Sonnet 3.5 (Anthropic AI)
+
+# Load dataset with absolute path
+load "c:\Users\ahmed\Documents\data_langage\data.csv"
+
+# Data exploration
+info
+show_head  
+show_columns
+show_stats
+
+# Visualizations
+histogram price_per_unit
+boxplot price_per_unit
+scatter weight price_per_unit
+bar product price_per_unit
+
+# Data transformations
+filter price_per_unit > 2.0
+newcol efficiency price_per_unit / weight  
+replace product "Laptop" "Premium_Laptop"
+sort price_per_unit desc
+groupby product
+
+# ML workflow
+split price_per_unit weight 0.8
+model linear_regression price_per_unit weight
+predict
+evaluate
+
+# Export
+export_plot "ultimate_showcase.png"
+save "ultimate_results.csv"

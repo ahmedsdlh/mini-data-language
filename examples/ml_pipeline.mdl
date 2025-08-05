@@ -1,0 +1,28 @@
+# Machine Learning Pipeline Example
+# Demonstrates various ML models and evaluation
+
+# Load and prepare data
+load "examples/sample_data.csv"
+show_head 3
+
+# Data preprocessing
+dropna
+newcol "age_group" = age > 30
+newcol "high_salary" = salary > 40000
+
+# Create features for classification
+select age, salary, high_salary
+split 0.7
+
+# Train classification model
+model type=classification target=high_salary features=age,salary
+predict
+evaluate
+
+# Try random forest for comparison
+model type=random_forest_classification target=high_salary features=age,salary
+predict
+evaluate
+
+# Save results
+save "ml_results.csv"

@@ -1,0 +1,141 @@
+# Advanced Data Analysis Pipeline
+# Complex Mini Data Language Script
+# Demonstrates advanced features and real-world data science workflow
+
+# ===============================
+# 1. DATA LOADING AND EXPLORATION
+# ===============================
+
+# Load the dataset
+load "examples/sample_data.csv"
+
+# Initial data exploration
+show_head 10
+show_columns
+info
+show_stats
+
+# ===============================
+# 2. DATA QUALITY ASSESSMENT
+# ===============================
+
+# Create some derived columns for analysis
+newcol "age_category" = age > 30
+newcol "salary_k" = salary / 1000
+newcol "experience_estimate" = age - 22
+
+# Apply transformations
+apply "salary_k" lambda x: round(x, 1)
+apply "experience_estimate" lambda x: max(0, x)
+
+# ===============================
+# 3. DATA CLEANING AND FILTERING
+# ===============================
+
+# Filter for meaningful analysis
+filter experience_estimate >= 0
+filter salary > 25000
+
+# Create performance tiers
+newcol "salary_tier" = salary_k > 40
+newcol "senior_level" = experience_estimate > 8
+
+# ===============================
+# 4. EXPLORATORY DATA ANALYSIS
+# ===============================
+
+# Statistical summaries by groups
+groupby city mean salary_k
+groupby city count salary_k
+groupby age_category mean salary_k
+
+# Show distribution of new variables
+show_stats
+
+# ===============================
+# 5. ADVANCED VISUALIZATIONS
+# ===============================
+
+# Distribution analysis
+histogram salary_k
+boxplot salary_k
+
+# Relationship analysis  
+scatter age salary_k
+scatter experience_estimate salary_k
+
+# Categorical analysis
+bar city salary_k
+
+# Export visualizations
+export_plot "advanced_analysis_plots.png"
+
+# ===============================
+# 6. FEATURE ENGINEERING
+# ===============================
+
+# Create more complex features
+newcol "salary_per_exp_year" = salary_k / (experience_estimate + 1)
+apply "salary_per_exp_year" lambda x: round(x, 2)
+
+# Create location-based features
+replace "Paris" "Major_City"
+replace "Lyon" "Major_City" 
+replace "Marseille" "Major_City"
+replace "Toulouse" "Medium_City"
+replace "Nice" "Medium_City"
+replace "Bordeaux" "Medium_City"
+
+# ===============================
+# 7. DATA SPLITTING FOR ML
+# ===============================
+
+# Split data for machine learning
+split 0.75
+
+# ===============================
+# 8. MULTIPLE MACHINE LEARNING MODELS
+# ===============================
+
+# Model 1: Linear Regression for salary prediction
+model type=regression target=salary_k features=age,experience_estimate
+predict
+evaluate
+
+# Model 2: Classification for salary tier prediction
+model type=classification target=salary_tier features=age,experience_estimate
+predict
+evaluate
+
+# Model 3: Random Forest for better performance
+model type=random_forest_regression target=salary_k features=age,experience_estimate
+predict
+evaluate
+
+# Model 4: Random Forest Classification
+model type=random_forest_classification target=salary_tier features=age,experience_estimate
+predict
+evaluate
+
+# ===============================
+# 9. ADVANCED GROUPING AND AGGREGATION
+# ===============================
+
+# Comprehensive group analysis
+groupby city mean salary_per_exp_year
+groupby city max salary_k
+groupby city min salary_k
+groupby age_category mean experience_estimate
+
+# ===============================
+# 10. FINAL DATA EXPORT
+# ===============================
+
+# Sort by performance metric
+sort salary_per_exp_year desc
+
+# Select key columns for final output
+select age,salary_k,experience_estimate,salary_per_exp_year,city,salary_tier,senior_level
+
+# Save the processed dataset
+save "advanced_analysis_results.csv"
